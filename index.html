@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiffin Centre Manager</title>
+     <link rel="stylesheet" href="style.css"> 
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1>Tiffin Centre Manager</h1>
+                <div class="quick-stats">
+                    <div class="stat-card">
+                        <div class="stat-label">Served Today</div>
+                        <div class="stat-value" id="servedToday">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Expected Revenue (Month)</div>
+                        <div class="stat-value" id="expectedRevenue">₹0.00</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search clients...">
+                <select id="filterType" class="filter-select">
+                    <option value="all">All Clients</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="daily">Daily</option>
+                </select>
+                <input type="month" id="monthPicker" class="month-picker">
+            </div>
+            <div class="toolbar-group">
+                <button class="btn btn-secondary" id="todayViewBtn">Today's Activity</button>
+                <button class="btn btn-secondary" id="exportCSVBtn">Export CSV</button>
+                <button class="btn btn-primary" id="addClientBtn">+ Add Client</button>
+            </div>
+        </div>
+
+        <main class="main-content">
+            <div class="section-header">
+                <h2>Clients</h2>
+            </div>
+            <div class="clients-list" id="clientsList">
+                <div class="empty-state">
+                    <h3>Loading...</h3>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="clientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Client</h2>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <form id="clientForm">
+                <input type="hidden" id="clientId">
+                <div class="form-group">
+                    <label for="clientName">Name *</label>
+                    <input type="text" id="clientName" required>
+                </div>
+                <div class="form-group">
+                    <label for="clientType">Type *</label>
+                    <select id="clientType" required>
+                        <option value="monthly">Monthly Basis</option>
+                        <option value="daily">Daily Basis</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="clientSubType">Tiffin Plan *</label>
+                    <select id="clientSubType" required>
+                        <option value="1-time">1-time (₹50/tiffin)</option>
+                        <option value="2-time">2-time (₹90/tiffin)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="clientPrice">Price Override (per tiffin)</label>
+                    <input type="number" id="clientPrice" step="0.01" min="0" placeholder="Leave blank for default">
+                    <small>Override the default price for this specific client</small>
+                </div>
+                <div class="form-group">
+                    <label for="clientNotes">Notes</label>
+                    <textarea id="clientNotes" rows="3" placeholder="Any special instructions..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Client</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="absenceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Mark Absence</h2>
+                <button class="close-btn" id="closeAbsenceBtn">&times;</button>
+            </div>
+            <form id="absenceForm">
+                <input type="hidden" id="absenceClientId">
+                <div class="form-group">
+                    <label for="absenceDate">Start Date *</label>
+                    <input type="date" id="absenceDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="absenceEndDate">End Date (optional)</label>
+                    <input type="date" id="absenceEndDate">
+                    <small>Leave blank for single day, or select to mark multiple consecutive days</small>
+                </div>
+                <div class="form-group">
+                    <label for="absenceReason">Reason</label>
+                    <textarea id="absenceReason" rows="2" placeholder="Optional reason..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelAbsenceBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Mark Absence</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="historyModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="historyClientName">Client History</h2>
+                <button class="close-btn" id="closeHistoryBtn">&times;</button>
+            </div>
+            <div class="history-filters">
+                <input type="date" id="historyFromDate" placeholder="From">
+                <input type="date" id="historyToDate" placeholder="To">
+                <button class="btn btn-primary btn-small" id="filterHistoryBtn">Filter</button>
+                <button class="btn btn-secondary btn-small" id="exportHistoryBtn">Export CSV</button>
+                <button class="btn btn-danger btn-small" id="clearHistoryBtn">Clear History</button>
+            </div>
+            <div class="history-content" id="historyContent">
+                <div class="empty-state">
+                    <h3>Loading...</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="todayModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Today's Activity</h2>
+                <button class="close-btn" id="closeTodayBtn">&times;</button>
+            </div>
+            <div class="today-content" id="todayContent">
+                <div class="empty-state">
+                    <h3>Loading...</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Invoice</h2>
+                <button class="close-btn" id="closeInvoiceBtn">&times;</button>
+            </div>
+            <div class="invoice-content" id="invoiceContent">
+                <div class="empty-state">
+                    <h3>Loading...</h3>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" id="closeInvoiceBtn2" onclick="closeInvoiceModal()">Close</button>
+                <button class="btn btn-primary" id="printInvoiceBtn">Print</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script type="module" src="/main.js"></script>
+    <script type="module" src="/script.js"></script>
+</body>
+</html>
